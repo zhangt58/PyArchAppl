@@ -72,6 +72,12 @@ PyArchAppl provides convenient CLI tools:
 - `pyarchappl-get` &mdash; Retrieve data (use `-h` for help)
 - `pyarchappl-inspect` &mdash; Inspect archiver information (use `-h` for help)
 
+Use `pyarchappl-get --log-level info --pv TST:gaussianNoise` to set the log
+level for a single run. The choices are `debug`, `info`, `warning`, `error`,
+and `critical` (case insensitive). This overrides `PYARCHAPPL_LOG_LEVEL`
+after argument parsing. The environment still controls messages emitted
+during package import. Use `-v` separately to show retrieval progress.
+
 ---
 
 ## Configuration

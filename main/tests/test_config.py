@@ -8,7 +8,7 @@ from archappl.config import ENV_CONFIG_PATH_NAME
 def test_config_full(config_dir: Path):
     config_file = config_dir.joinpath("full.ini")
     conf = read_config(config_file)
-    assert conf['path'] == config_file.resolve().as_posix()
+    assert Path(conf['path']) == config_file.resolve()
     conf['server'].pop('admin_disabled')
     assert conf['server'] == {
         'url': 'http://127.0.0.1',

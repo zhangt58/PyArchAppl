@@ -8,6 +8,7 @@ $ pyarchappl-get --verbose 1 --pv VA:LS1_CA01:BPM_D1129:X_RD --pv VA:LS1_CA01:BP
                  --from-time 2021-04-15T20:10:00.000Z --to-time 2021-04-15T21:25:00.000Z
                  --resample 1min --url http://127.0.0.1:17665
 """
+from archappl import set_logging_level
 from archappl.client import ArchiverDataClient
 from archappl.contrib import get_dataset_with_pvs
 from archappl.data import (
@@ -61,9 +62,12 @@ parser.add_argument('--use-json', action='store_true',
 parser.add_argument('--resample', dest='resample', default=None,
         help="The offset string/object representing target conversion, e.g. '1S' for resample with 1 second")
 parser.add_argument('--verbose', '-v', action='count', default=0,
-        help="Verbosity level of the log output, 0: no output, 1(-v): output progress, 2(-vv): "
-             "output progress with descriptions, 3(-vvv): also output full requested URLs. "
-             "Set env 'PYARCHAPPL_LOG_LEVEL' to control the log level.")
+        help="Show progress with -v, add descriptions with -vv, "
+             "and also show full requested URLs with -vvv.")
+parser.add_argument('--log-level', type=str.upper,
+        choices=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'),
+        help="Set the logging level for this command, overriding PYARCHAPPL_LOG_LEVEL "
+             "after argument parsing. Independent of -v.")
 parser.add_argument('--version', action='store_true',
         help="Print out version info")
 parser.add_argument('-o', '--output', dest='output', default=None,
@@ -109,7 +113,7 @@ $ {n} -vv --pv-file pvlist.txt \\
   --from 2021-04-15T20:10:00.000Z --to 2021-04-15T21:25:00.000Z \\
   --url http://127.0.0.1:17665 \\
   --output data.csv \\
-  --log-file fetch.log
+  --log-level info --log-file fetch.log
 
 # Time format:
   The following time strings with different timezones define the same time:
@@ -119,8 +123,10 @@ $ {n} -vv --pv-file pvlist.txt \\
 
 
 def main():
-    _LOGGER.debug(f"Executing {os.path.basename(sys.argv[0])} {sys.argv[1:]} ...")
     args = parser.parse_args(sys.argv[1:])
+    if args.log_level is not None:
+        set_logging_level(args.log_level)
+    _LOGGER.debug(f"Executing {os.path.basename(sys.argv[0])} {sys.argv[1:]} ...")
 
     if args.version:
         from archappl import __version__
